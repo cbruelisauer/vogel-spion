@@ -10,7 +10,45 @@ Open `http://<pi-name>.local:8000/` in a browser on the home network:
 The camera is only switched on while the page is visible. Hiding the tab or minimising
 the window closes the stream, and the Pi turns the camera off 3 s later.
 
-## Install on the Pi (Raspberry Pi OS Bookworm Lite)
+## Hardware
+
+| Part | Used here |
+|---|---|
+| Computer | Raspberry Pi Zero W (2.4 GHz Wi-Fi only) |
+| Camera | Raspberry Pi Camera Module 3 **Wide NoIR** (`imx708_wide_noir`, 120°, autofocus), on the Zero's 22-pin camera cable |
+| OS | Raspberry Pi OS Lite, Debian 13 "Trixie" |
+
+### Power supply (solar)
+
+| Part | Used here |
+|---|---|
+| Solar panel | Jsdsolar monocrystalline panel, 6 V / 7 W |
+| Charger | CN3791 MPPT solar charge controller, 1 cell (3.7 V → 4.2 V), **6 V version** to match the panel |
+| Cells | 3 × Samsung INR18650-35E (3500 mAh), in parallel |
+| Cell holder | 3 × 18650 holder, wired in parallel |
+| Protection | 1S Li-ion BMS/PCM board (6 MOSFETs): over-charge, over-discharge, short circuit |
+| 5 V supply | XL6019 DC-DC step-up converter, set to 5.1 V |
+
+```
+solar panel 6 V ─► CN3791 MPPT ─► BMS P+/P- ◄─► BMS B+/B- ─► 3 × 18650 (parallel)
+                                       │
+                                       └─► XL6019 boost (5.1 V) ─► Pi Zero W (PWR IN)
+```
+
+- **Before connecting the Pi,** adjust the XL6019 output to 5.1 V with a multimeter. It can
+  output much more than 5 V out of the box, which would destroy the Pi.
+- **Before putting cells in parallel,** charge them to the same voltage (within ~0.1 V).
+  Otherwise a large current flows between them.
+
+Energy budget (estimates, not measured):
+
+- **Battery:** 3 × 3.5 Ah × 3.6 V ≈ 38 Wh, or about 32 Wh usable after the boost converter.
+- **Pi idle with Wi-Fi:** about 0.4–0.6 W, i.e. 10–14 Wh per day. The camera only draws power
+  while someone is watching; live streaming adds roughly 1 Wh per hour.
+- **Run time:** a full battery lasts about 2.5 days without sun. The 7 W panel covers 24/7
+  operation in the breeding season (March–July), but not in winter.
+
+## Install on the Pi (Raspberry Pi OS Lite)
 
 On the Pi:
 
